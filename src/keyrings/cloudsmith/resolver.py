@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from cloudsmith_cli.cli.config import ConfigReader, Options
-from cloudsmith_cli.core.credentials.models import CredentialContext
+from cloudsmith_cli.core.credentials.models import CredentialContext, CredentialResult
 from cloudsmith_cli.core.credentials.providers.keyring_provider import (
     KeyringProvider as SAMLKeyringProvider,
 )
@@ -29,13 +29,16 @@ class ResolvedCredential:
     def is_custom_python_domain(self, hostname: str, owner: str) -> bool:
         """Validate a hostname against an owner's Python custom domains."""
         from cloudsmith_cli.credential_helpers.backends import BackendKind
-        from cloudsmith_cli.credential_helpers.custom_domains import get_format_domains
+        from cloudsmith_cli.credential_helpers.domains import get_format_domains
 
         domains = get_format_domains(
             owner,
             BackendKind.PYTHON,
-            api_key=self.password,
-            auth_type="bearer",
+            credential=CredentialResult(
+                api_key=self.password,
+                source_name="keyring",
+                auth_type="bearer",
+            ),
             api_host=self.api_host,
         )
         return hostname.casefold() in {domain.casefold() for domain in domains}
@@ -56,7 +59,12 @@ def resolve_credential() -> ResolvedCredential | None:
             user_agent=options.api_user_agent,
             headers=_api_headers(options),
         )
-        context = CredentialContext(session=session, api_host=api_host)
+        # The CLI stores SAML tokens per profile, so read the profile it logged in with.
+        context = CredentialContext(
+            session=session,
+            api_host=api_host,
+            profile=_nonempty_env("CLOUDSMITH_PROFILE"),
+        )
         result = SAMLKeyringProvider().resolve(context)
         if result is None or result.auth_type != "bearer":
             return None
