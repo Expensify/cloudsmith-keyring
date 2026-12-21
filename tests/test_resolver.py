@@ -48,7 +48,7 @@ def test_resolves_only_saml_keyring_credential(monkeypatch):
     assert context.api_host == "http://localhost:8080"
     assert context.api_key_from_env is None
     assert context.api_key_from_file is None
-    assert context.oidc_org is None
+    assert context.org is None
     assert context.oidc_service_slug is None
     assert captured["session_options"]["proxy"] == "http://proxy.example"
     assert captured["session_options"]["ssl_verify"] is False

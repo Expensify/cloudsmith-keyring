@@ -4,6 +4,7 @@ import logging
 
 import pytest
 
+from keyrings.cloudsmith import resolver
 from keyrings.cloudsmith.backend import CloudsmithKeyring
 from keyrings.cloudsmith.resolver import ResolvedCredential
 
@@ -109,18 +110,13 @@ def test_custom_domain_uses_org_for_auth_and_validation(monkeypatch, credential)
     def fake_domains(org, backend_kind, **kwargs):
         assert org == "expensify"
         assert int(backend_kind) == 3
-        assert kwargs == {
-            "api_key": "saml-access-token",
-            "auth_type": "bearer",
-            "api_host": "https://api.cloudsmith.io",
-        }
+        assert kwargs["api_host"] == "https://api.cloudsmith.io"
+        assert kwargs["credential"].api_key == "saml-access-token"
+        assert kwargs["credential"].auth_type == "bearer"
         return ["Packages.Example.com"]
 
     monkeypatch.setenv("CLOUDSMITH_ORG", " expensify ")
-    monkeypatch.setattr(
-        "cloudsmith_cli.credential_helpers.custom_domains.get_format_domains",
-        fake_domains,
-    )
+    monkeypatch.setattr(resolver, "_format_domain_lookup", lambda: fake_domains)
     backend = CloudsmithKeyring(lambda: next(credentials), owners.append)
 
     assert (
@@ -140,8 +136,9 @@ def test_custom_domain_requires_valid_org(monkeypatch, credential):
 def test_custom_domain_must_be_registered(monkeypatch, credential):
     monkeypatch.setenv("CLOUDSMITH_ORG", "expensify")
     monkeypatch.setattr(
-        "cloudsmith_cli.credential_helpers.custom_domains.get_format_domains",
-        lambda *args, **kwargs: ["other.example.com"],
+        resolver,
+        "_format_domain_lookup",
+        lambda: lambda *args, **kwargs: ["other.example.com"],
     )
 
     assert (

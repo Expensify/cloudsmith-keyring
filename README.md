@@ -14,7 +14,7 @@ return API keys, credentials from `credentials.ini`, or OIDC credentials.
 - Python 3.10 or later
 - uv with subprocess keyring support
 - `keyring` 25.4.1 or later
-- `cloudsmith-cli` 1.20.1 or later
+- `cloudsmith-cli` 1.28.0 or later
 
 ## Installation
 

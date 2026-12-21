@@ -18,15 +18,16 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-dependencies = ["cloudsmith-cli>=1.20.1,<2", "keyring>=25.4.1"]
+dependencies = ["cloudsmith-cli>=1.28.0,<2", "keyring>=25.4.1"]
 
 [build-system]
 requires = ["uv_build>=0.9.17,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# Floors a transitive dependency without pinning it, so clients that read certifi directly get a trusted CA bundle.
-constraint-dependencies = ["certifi>=2026.10.19"]
+# Floors transitive dependencies without pinning them: certifi so clients that read it directly get a trusted CA bundle,
+# and mcp so the lock stays on a release with its security fixes.
+constraint-dependencies = ["certifi>=2026.10.19", "mcp>=1.30.0"]
 
 [tool.uv.build-backend]
 module-name = "keyrings.cloudsmith"
