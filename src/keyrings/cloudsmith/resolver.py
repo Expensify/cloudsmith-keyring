@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
-from importlib import import_module
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -31,8 +29,9 @@ class ResolvedCredential:
     def is_custom_python_domain(self, hostname: str, owner: str) -> bool:
         """Validate a hostname against an owner's Python custom domains."""
         from cloudsmith_cli.credential_helpers.backends import BackendKind
+        from cloudsmith_cli.credential_helpers.domains import get_format_domains
 
-        domains = _format_domain_lookup()(
+        domains = get_format_domains(
             owner,
             BackendKind.PYTHON,
             credential=CredentialResult(
@@ -43,17 +42,6 @@ class ResolvedCredential:
             api_host=self.api_host,
         )
         return hostname.casefold() in {domain.casefold() for domain in domains}
-
-
-def _format_domain_lookup() -> Callable[..., list[str]]:
-    """Return the CLI's domain lookup, which moved after the last 3.10 release."""
-    # Each module exists in only one CLI release line, so import by name to keep
-    # the type checker from flagging whichever one is not installed.
-    try:
-        module = import_module("cloudsmith_cli.credential_helpers.domains")
-    except ModuleNotFoundError:
-        module = import_module("cloudsmith_cli.credential_helpers.custom_domains")
-    return module.get_format_domains
 
 
 def resolve_credential() -> ResolvedCredential | None:
