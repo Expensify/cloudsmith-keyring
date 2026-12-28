@@ -1,16 +1,15 @@
 [project]
 name = "cloudsmith-keyring"
-version = "0.2.7"
+version = "0.2.8"
 description = "Keyring backend for Cloudsmith credentials"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -18,16 +17,18 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-dependencies = ["cloudsmith-cli>=1.20.1,<2", "keyring>=25.4.1"]
+dependencies = ["cloudsmith-cli>=1.30.0,<2", "keyring>=25.4.1"]
 
 [build-system]
 requires = ["uv_build>=0.9.17,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# Floors transitive dependencies without pinning them: certifi so clients that read it directly get a trusted CA bundle,
-# pyjwt to versions with the 2.14.0 and 2.15.0 security fixes.
-constraint-dependencies = ["certifi>=2026.10.19", "pyjwt>=2.15.0"]
+# Floors transitive dependencies without pinning them:
+# - certifi - clients get a trusted CA bundle
+# - mcp - release with security fixes
+# - pyjwt - include the 2.14.0 and 2.15.0 security fixes
+constraint-dependencies = ["certifi>=2026.10.19", "pyjwt>=2.15.0", "mcp>=1.30.0"]
 
 [tool.uv.build-backend]
 module-name = "keyrings.cloudsmith"
@@ -49,7 +50,7 @@ dev = [
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [
