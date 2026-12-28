@@ -24,9 +24,11 @@ requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# Floors transitive dependencies without pinning them: certifi so clients that read it directly get a trusted CA bundle,
-# and mcp so the lock stays on a release with its security fixes.
-constraint-dependencies = ["certifi>=2026.10.19", "mcp>=1.30.0"]
+# Floors transitive dependencies without pinning them:
+# - certifi - clients get a trusted CA bundle
+# - mcp - release with security fixes
+# - pyjwt - include the 2.14.0 and 2.15.0 security fixes
+constraint-dependencies = ["certifi>=2026.10.19", "pyjwt>=2.15.0", "mcp>=1.30.0"]
 
 [tool.uv.build-backend]
 module-name = "keyrings.cloudsmith"
